@@ -1,0 +1,25 @@
+# Never commit secrets or cloud state
+.env
+*.env
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+credentials
+.aws/
+
+# Terraform / OpenTofu
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+
+# Kubernetes
+kubeconfig
+*.kubeconfig
