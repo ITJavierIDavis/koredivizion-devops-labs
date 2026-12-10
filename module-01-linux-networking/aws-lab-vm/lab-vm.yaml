@@ -1,0 +1,83 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  KoreDivizion DevOps Academy - Module 01 lab VM. One small Ubuntu Server 24.04 instance
+  in the default VPC. SSH (22) and HTTP (80) are open only to the single IP address you pass in.
+  Delete the stack when you finish: aws cloudformation delete-stack --stack-name academy-lab-vm
+
+Parameters:
+  MyIpCidr:
+    Type: String
+    Description: Your public IP address followed by /32 (for example 203.0.113.25/32). Only this address can reach the VM.
+    AllowedPattern: '^(\d{1,3}\.){3}\d{1,3}/32$'
+    ConstraintDescription: Must be a single IPv4 address ending in /32. Never use 0.0.0.0/0.
+  KeyName:
+    Type: AWS::EC2::KeyPair::KeyName
+    Description: Name of the EC2 key pair you imported (for example academy-lab).
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues: [t3.micro, t2.micro, t3.small]
+    Description: Keep the default. t3.micro is enough for every Module 01 lab.
+  UbuntuAmi:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+    Description: Latest official Canonical Ubuntu Server 24.04 LTS image. Leave as is.
+
+Resources:
+  LabSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Academy lab VM - SSH and HTTP from one IP only
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: !Ref MyIpCidr
+          Description: SSH from the student's IP
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: !Ref MyIpCidr
+          Description: HTTP from the student's IP (lab 1.8)
+      Tags:
+        - Key: Project
+          Value: koredivizion-academy-lab
+
+  LabInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref UbuntuAmi
+      InstanceType: !Ref InstanceType
+      KeyName: !Ref KeyName
+      SecurityGroupIds:
+        - !GetAtt LabSecurityGroup.GroupId
+      MetadataOptions:
+        HttpTokens: required
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs:
+            VolumeSize: 8
+            VolumeType: gp3
+            DeleteOnTermination: true
+            Encrypted: true
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          hostnamectl set-hostname lab-vm
+          echo "127.0.1.1 lab-vm" >> /etc/hosts
+      Tags:
+        - Key: Name
+          Value: academy-lab-vm
+        - Key: Project
+          Value: koredivizion-academy-lab
+
+Outputs:
+  PublicIp:
+    Description: Public IP address of the lab VM (changes if you stop and start it)
+    Value: !GetAtt LabInstance.PublicIp
+  SshCommand:
+    Description: Connect from your codespace or laptop
+    Value: !Sub "ssh -i ~/.ssh/academy_lab ubuntu@${LabInstance.PublicIp}"
+  InstanceId:
+    Description: Instance ID, useful when checking the teardown
+    Value: !Ref LabInstance
