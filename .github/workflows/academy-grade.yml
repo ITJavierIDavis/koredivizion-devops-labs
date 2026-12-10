@@ -1,0 +1,49 @@
+# DevOps Academy grader (reusable workflow).
+# Your repository's grade.yml calls this. It runs from the Academy template repository, so its steps and the
+# grader can't be changed from a student repository; the Academy only accepts results produced by this file.
+name: Academy grader
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  grade:
+    name: Grade assignments
+    # The template itself has no student work to grade.
+    if: github.repository != 'ITJavierIDavis/koredivizion-devops-labs'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ACADEMY_API: https://koredivizion-devops-academy-api.onrender.com
+    steps:
+      - name: Get your work
+        uses: actions/checkout@v4
+        with:
+          path: student
+          persist-credentials: false
+
+      - name: Get the Academy grader
+        uses: actions/checkout@v4
+        with:
+          repository: ITJavierIDavis/koredivizion-devops-labs
+          ref: main
+          path: grader
+          sparse-checkout: .academy
+          persist-credentials: false
+
+      - name: Build the sandbox for running your scripts
+        run: docker build -q -t academy-sandbox grader/.academy/grader
+
+      - name: Grade
+        run: python3 grader/.academy/grader/grade.py --repo student --out results.json --runner docker
+
+      - name: Send results to the Academy
+        if: hashFiles('results.json') != ''
+        run: |
+          OIDC_TOKEN=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=koredivizion-devops-academy" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])')
+          export OIDC_TOKEN
+          python3 grader/.academy/grader/report.py results.json

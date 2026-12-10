@@ -1,0 +1,15 @@
+# Grades your Module assignments on every push and sends the score to your DevOps Academy account.
+# Don't edit this file: the Academy only accepts results from its own grader.
+name: Grade my work
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  grade:
+    uses: ITJavierIDavis/koredivizion-devops-labs/.github/workflows/academy-grade.yml@main

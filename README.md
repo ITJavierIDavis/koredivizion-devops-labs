@@ -41,6 +41,10 @@ git commit -m "Module 01: lesson 1.2 practice"
 git push
 ```
 
+## Automatic grading
+
+Assignments and projects are graded automatically every time you push to `main` (see the **Actions** tab). Your score and a hint for each failed check appear on your DevOps Academy module page. Save this repository's address in the **Lab** tab on your module page first. Module 1 details: [module-01-linux-networking/GRADING.md](module-01-linux-networking/GRADING.md).
+
 ## Folders
 
 There's one folder per module (`module-01-linux-networking` … `module-11-production-capstone`). Keep scripts, notes and evidence for each module's labs, assignments and project in its folder.
