@@ -1,0 +1,12 @@
+[Unit]
+Description=Academy heartbeat demo
+After=network.target
+
+[Service]
+User=heartbeat
+ExecStart=/usr/local/bin/heartbeat.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
