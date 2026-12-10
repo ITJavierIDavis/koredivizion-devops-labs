@@ -2,4 +2,4 @@
 
 Keep your scripts, notes and evidence for this module's labs, mini assignments and project in this folder.
 
-Follow the lesson steps in the KoreDivizion DevOps Academy student portal. Commit and push your work when you finish each session.
+Watch the lesson videos and follow the lesson steps in the KoreDivizion DevOps Academy student portal, then do the hands-on work here. Commit and push your work when you finish each session.
